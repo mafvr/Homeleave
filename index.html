@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003B71">
+<meta name="format-detection" content="telephone=no">
+<title>InAxtion Home Leave</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, calm, for workers on older phones; one thing per screen
+   IDEA: the InAxtion "Home leave travel expenses" paper form, pre-filled
+   PICTURE: the form itself; at the end the finished A4
+   COLOUR and TYPE: InAxtion blue + grey (estimate, change in :root), white cards; Inter with system fallback
+   LAYOUT: one column, max 520px, 48px+ touch targets, works 320px to desktop */
+:root{--blue:#00539F;--blue-d:#003B71;--grey:#5F6B76;--bg:#EEF2F6;--card:#fff;--ink:#16202B;--mute:#55616D;--line:#D5DCE4;--ok-bg:#E2F3E7;--ok:#165C2E;--warn-bg:#FFF1DB;--warn:#7A4300;--err-bg:#FDE4E4;--err:#9B1C1C}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{background:var(--blue-d);color:#fff;padding:14px 12px 16px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.bar>*+*{margin-left:8px}
+.logo{height:34px;display:flex;align-items:center;flex:1 1 auto;overflow:hidden}
+.logo img{height:30px;width:auto;display:block}
+.wordmark{font-weight:700;font-size:22px;letter-spacing:.01em}
+.wordmark span{color:#9CC3E6}
+header.top h1{margin:12px 4px 0;font-size:22px;line-height:1.2}
+.langs{display:flex}
+.langs button{min-width:34px;height:38px;margin-left:3px;padding:0 4px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:var(--blue-d)}
+main{padding:16px 14px 8px;flex:1}
+section>*+*{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card>*+*{margin-top:12px}
+h2{margin:0;font-size:17px}
+p{margin:0}
+label.f{display:block;font-size:14px;font-weight:600}
+label.f>input,label.f>select,label.f>textarea{margin-top:6px}
+input,select,textarea{display:block;width:100%;height:50px;border-radius:10px;border:1px solid #B8C3CF;background:#fff;color:var(--ink);padding:0 12px;font:16px Inter,Arial,sans-serif;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#55616D 50%),linear-gradient(135deg,#55616D 50%,transparent 50%);background-position:calc(100% - 18px) 22px,calc(100% - 13px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{height:76px;padding:10px 12px;resize:vertical}
+input[aria-invalid=true],select[aria-invalid=true]{border:2px solid var(--err)}
+.err{color:var(--err);font-size:14px;font-weight:600;margin-top:4px}
+input:focus,select:focus,textarea:focus,button:focus,a:focus{outline:3px solid #7FB2E5;outline-offset:1px}
+.row{display:flex}.row>*{flex:1}.row>*+*{margin-left:10px}
+.btn{display:flex;width:100%;min-height:54px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:700 17px Inter,Arial,sans-serif;padding:8px 16px;cursor:pointer;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.btn.dark{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue-d);border:1px solid #B8C3CF}
+.btn.small{min-height:44px;font-size:15px;width:auto}
+.btn[disabled]{opacity:.55;cursor:wait}
+.seg{display:flex;flex-wrap:wrap;margin:-4px}
+.seg button{flex:1 1 30%;margin:4px;min-height:52px;border-radius:12px;border:1px solid #B8C3CF;background:#fff;color:var(--ink);font:600 15px Inter,Arial,sans-serif;cursor:pointer;padding:6px}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.step{display:flex;align-items:center}
+.step button{width:52px;height:52px;border-radius:12px;border:1px solid #B8C3CF;background:#fff;font:700 24px Inter,Arial,sans-serif;color:var(--blue-d);cursor:pointer}
+.step output{flex:1;text-align:center;font-size:24px;font-weight:700}
+.dist{background:var(--blue-d);color:#fff;border-radius:14px;padding:14px 16px}
+.dist .lbl{font-size:13px;color:#B9D2EA;font-weight:600}
+.dist .big{font-size:30px;font-weight:700;white-space:nowrap}
+.dist .s{font-size:14px;color:#D6E4F2}
+.dist a{color:#fff;font-weight:600}
+.note{border-radius:12px;padding:12px 14px;font-size:15px}
+.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--err-bg);color:var(--err)}
+.mute{color:var(--mute);font-size:14px}
+.check{display:flex;align-items:flex-start;font-size:15px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin:1px 12px 0 0;-webkit-appearance:checkbox;appearance:auto}
+.item{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1;padding-right:8px}
+.item .s{font-size:13px;color:var(--mute)}
+dl{margin:0}dl div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}dl div:first-child{border-top:0}
+dt{color:var(--mute);padding-right:12px}dd{margin:0;font-weight:600;text-align:right;word-break:break-word}
+#pad{display:block;width:100%;height:170px;background:#fff;border:2px dashed #9AA8B6;border-radius:12px;touch-action:none;-ms-touch-action:none;cursor:crosshair}
+#preview{display:block;width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+.hidden{display:none!important}
+footer.foot{padding:10px 16px 22px;text-align:center;color:var(--mute);font-size:13px}
+#fatal{position:fixed;left:10px;right:10px;bottom:10px;z-index:20}
+#toast{position:fixed;left:50%;bottom:18px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:15;max-width:92%;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="bar">
+    <button class="btn small ghost hidden" id="back" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">&larr;</button>
+    <div class="logo" id="logo"><span class="wordmark">In<span>Axtion</span></span></div>
+    <div class="langs" id="langs"></div>
+  </div>
+  <h1 id="title">Home Leave</h1>
+</header>
+<noscript><div class="note bad" style="margin:14px">Please turn on JavaScript in your browser to use this form.</div></noscript>
+
+<main>
+<!-- SETUP -->
+<section id="v-setup" class="hidden">
+  <p class="mute" data-t="setupIntro"></p>
+  <form class="card" id="fSetup" novalidate>
+    <h2 data-t="you"></h2>
+    <label class="f"><span data-t="fName"></span><input id="s-name" maxlength="60" autocomplete="name"></label>
+    <label class="f"><span data-t="fNr"></span><input id="s-nr" maxlength="10" inputmode="numeric" pattern="[0-9]*"></label>
+    <label class="f"><span data-t="fPlate"></span><input id="s-plate" maxlength="12" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.05em;font-weight:600"></label>
+    <h2 data-t="stayNl" style="padding-top:6px"></h2>
+    <div class="row"><label class="f" style="flex:0 0 42%"><span data-t="fPc"></span><input id="s-nlpc" maxlength="8" autocapitalize="characters" placeholder="3311 BV"></label><label class="f"><span data-t="fCity"></span><input id="s-nlcity" maxlength="40"></label></div>
+    <h2 data-t="homeAbroad" style="padding-top:6px"></h2>
+    <label class="f"><span data-t="fCountry"></span><select id="s-cc"></select></label>
+    <div class="row"><label class="f" style="flex:0 0 42%"><span data-t="fPc"></span><input id="s-hpc" maxlength="10" autocapitalize="characters"></label><label class="f"><span data-t="fCity"></span><input id="s-hcity" maxlength="40"></label></div>
+    <p class="mute" data-t="privacy"></p>
+    <button class="btn" type="submit" data-t="save"></button>
+  </form>
+</section>
+
+<!-- HOME -->
+<section id="v-home" class="hidden">
+  <div class="card"><div style="font-size:21px;font-weight:700" id="hello"></div><div class="mute" id="helloSub"></div></div>
+  <button class="btn" id="bNew" style="min-height:66px;font-size:19px" data-t="newDecl"></button>
+  <div class="card"><h2 data-t="recent"></h2><div id="hist"></div></div>
+  <button class="btn ghost" id="bEdit" data-t="editDetails"></button>
+</section>
+
+<!-- NEW -->
+<section id="v-new" class="hidden">
+  <div class="card">
+    <h2 data-t="tripType"></h2>
+    <div class="seg" id="tType"><button type="button" data-v="ret" data-t="tRet"></button><button type="button" data-v="home" data-t="tHome"></button><button type="button" data-v="nl" data-t="tNl"></button></div>
+  </div>
+  <div class="card">
+    <div class="row"><label class="f" style="flex:0 0 42%"><span data-t="pcNl"></span><input id="n-nlpc" maxlength="8" autocapitalize="characters"></label><label class="f"><span data-t="fCity"></span><input id="n-nlcity" maxlength="40"></label></div>
+    <label class="f"><span data-t="fCountry"></span><select id="n-cc"></select></label>
+    <div class="row"><label class="f" style="flex:0 0 42%"><span data-t="pcHome"></span><input id="n-hpc" maxlength="10" autocapitalize="characters"></label><label class="f"><span data-t="fCity"></span><input id="n-hcity" maxlength="40"></label></div>
+    <div id="e-addr" class="err hidden"></div>
+  </div>
+  <div class="dist" aria-live="polite">
+    <div class="lbl" data-t="distance"></div>
+    <div class="big" id="kmBig">– km</div>
+    <div class="s" id="kmInfo"></div>
+    <div style="margin-top:6px"><a id="gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener" data-t="checkMaps"></a></div>
+  </div>
+  <div class="card">
+    <div id="g-home"><div class="row"><label class="f"><span data-t="dHome"></span><input type="date" id="n-dh"></label><label class="f" style="flex:0 0 38%"><span data-t="kmHome"></span><input id="n-kmh" inputmode="numeric" maxlength="4" pattern="[0-9]*"></label></div><div id="e-home" class="err hidden"></div></div>
+    <div id="g-nl"><div class="row"><label class="f"><span data-t="dNl"></span><input type="date" id="n-dn"></label><label class="f" style="flex:0 0 38%"><span data-t="kmNl"></span><input id="n-kmn" inputmode="numeric" maxlength="4" pattern="[0-9]*"></label></div><div id="e-nl" class="err hidden"></div></div>
+  </div>
+  <div id="plaus" class="note hidden"></div>
+  <div class="card">
+    <label class="f"><span data-t="fPlate"></span><input id="n-plate" maxlength="12" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.05em;font-weight:600"></label>
+    <div><div style="font-size:14px;font-weight:600" data-t="persons"></div><div class="step" style="margin-top:6px"><button type="button" id="pMin" aria-label="-">&minus;</button><output id="pVal">1</output><button type="button" id="pPlus" aria-label="+">+</button></div><div class="mute" id="pTxt" style="text-align:center"></div></div>
+    <label class="f hidden" id="g-others"><span data-t="others"></span><textarea id="n-others" maxlength="120"></textarea></label>
+  </div>
+  <button class="btn" id="bToSign" data-t="checkSign"></button>
+</section>
+
+<!-- SIGN -->
+<section id="v-sign" class="hidden">
+  <div class="card"><dl id="sum"></dl></div>
+  <label class="check card" style="margin-top:14px"><input type="checkbox" id="agree"><span data-t="declare"></span></label>
+  <div class="card">
+    <div class="bar"><h2 data-t="signHere"></h2><button type="button" class="btn small ghost" id="bClear" data-t="clear"></button></div>
+    <canvas id="pad"></canvas>
+    <p class="mute" data-t="sigSaved"></p>
+  </div>
+  <div id="e-sign" class="note bad hidden"></div>
+  <button class="btn" id="bPdf" data-t="makePdf"></button>
+</section>
+
+<!-- DONE -->
+<section id="v-done" class="hidden">
+  <div class="note ok" id="doneTxt"></div>
+  <div class="note warn" style="font-weight:600" data-t="uploadHf"></div>
+  <button class="btn" id="bShare" style="min-height:62px" data-t="share"></button>
+  <button class="btn ghost" id="bSave" data-t="savePdf"></button>
+  <div id="shareMsg" class="note warn hidden"></div>
+  <a class="btn dark" id="hfLink" href="https://inaxtion.helloflex.com" target="_blank" rel="noopener" data-t="openHf"></a>
+  <p class="mute" id="hfUrl" style="text-align:center"></p>
+  <img id="preview" alt="PDF">
+  <button class="btn ghost" id="bHome" data-t="toStart"></button>
+</section>
+</main>
+<footer class="foot"><span data-t="foot"></span> · v0.2</footer>
+</div>
+<div id="toast" class="note hidden" role="status"></div>
+<div id="fatal" class="note bad hidden" role="alert"><div data-t="crash"></div><button class="btn small dark" style="margin-top:8px" id="bReload" data-t="reload"></button></div>
+
+<script>
+(function(){
+'use strict';
+/* ===== CONFIG: change here ===== */
+var CONFIG={
+  googleMapsKey:'',            /* Google Maps JavaScript API key, restricted to your domain. Empty = free route planner (OSRM). */
+  helloflexUrl:'https://inaxtion.helloflex.com/user/login?lang=en&cult=nl-NL',
+  logoUrl:'https://www.inaxtion.com/wp-content/uploads/2026/05/Inaxtion-Logo-White.svg',
+  maxKmOneWay:3500,
+  maxDaysBack:120
+};
+/* ===== TEXTS (PL/RO: to be checked by a native speaker) ===== */
+var T={
+en:{setupIntro:'Fill this in once. It is saved only on this phone and filled in automatically every time.',you:'Your details',fName:'Full name',fNr:'Candidate number',fPlate:'Licence plate of the car',stayNl:'Where you stay in the Netherlands',homeAbroad:'Your home address abroad',fPc:'Postcode',fCity:'City',fCountry:'Country',privacy:'Your details stay on this device. InAxtion only receives the PDF you upload in HelloFlex.',save:'Save',hello:'Hello',newDecl:'+ New home leave declaration',recent:'Recent declarations',noneYet:'No declarations yet.',editDetails:'Change my details',tripType:'Which trip?',tRet:'Return',tHome:'To home only',tNl:'To NL only',pcNl:'Postcode NL',pcHome:'Postcode home',distance:'DISTANCE ONE WAY',checkMaps:'Check this route in Google Maps',dHome:'Date of departure to home',kmHome:'KM to home',dNl:'Date of departure to NL',kmNl:'KM to NL',persons:'Number of persons in the car (including you)',alone:'You drove alone',notAlone:'{n} persons in the car',others:'Name(s) of other passenger(s)',checkSign:'Check and sign',declare:'I declare that I made this trip, on these dates, and that this information is correct.',signHere:'Sign with your finger',clear:'Clear',sigSaved:'Your signature is kept on this phone for next time.',makePdf:'Make PDF',uploadHf:'Attach this PDF to your digital timecard in HelloFlex.',share:'Send / share (WhatsApp)',savePdf:'Save PDF on this device',openHf:'Open HelloFlex',toStart:'Back to start',foot:'InAxtion Home Leave',crash:'Something went wrong. Your saved details are safe.',reload:'Reload',calc:'Calculating route…',calcOk:'Fastest route by car, postcode to postcode.',calcGoogle:'Fastest route by car (Google Maps), postcode to postcode.',calcFail:'Automatic calculation is not available right now. Check the route in Google Maps and fill in the kilometres.',calcNone:'Fill in both postcodes.',corrected:'You changed the kilometres. Calculated: {k} km.',plausOk:'Looks plausible: about {h} h driving each way, you were away {d} days.',plausWarn:'Please check: {k} km is about {h} h driving each way. You were away only {d} day(s); at least {m} are expected. Your consultant may ask about this.',eName:'Fill in your full name (letters only).',eNr:'Candidate number: numbers only.',ePlate:'Licence plate: letters and numbers only.',ePc:'Fill in a valid postcode.',eCity:'Fill in the city.',eDate:'Fill in the date.',eFuture:'The date cannot be in the future.',eOld:'The date is too long ago (max {n} days).',eOrder:'The date back to NL must be on or after the date to home.',eKm:'Fill in kilometres between 1 and {n}.',eSame:'The two postcodes are the same.',eAgree:'Tick the declaration.',eSign:'Please sign in the white field.',eFix:'Please correct the fields in red.',ready:'{f} is ready.',saved:'Saved. In WhatsApp tap the paperclip › Document and choose {f}.',noShare:'Direct sharing is not possible here, so the PDF is saved instead. Send it in WhatsApp via the paperclip › Document.',noSave:'This browser blocks saving. Open the app in Chrome or Safari.',retShort:'Return',homeShort:'To home',nlShort:'To NL'},
+nl:{setupIntro:'Vul dit één keer in. Het wordt alleen op deze telefoon bewaard en elke keer automatisch ingevuld.',you:'Jouw gegevens',fName:'Volledige naam',fNr:'Kandidaatnummer',fPlate:'Kenteken van de auto',stayNl:'Waar je verblijft in Nederland',homeAbroad:'Je woonadres in het buitenland',fPc:'Postcode',fCity:'Plaats',fCountry:'Land',privacy:'Je gegevens blijven op dit apparaat. InAxtion ontvangt alleen de PDF die je in HelloFlex uploadt.',save:'Opslaan',hello:'Hallo',newDecl:'+ Nieuwe home leave verklaring',recent:'Laatste verklaringen',noneYet:'Nog geen verklaringen.',editDetails:'Mijn gegevens wijzigen',tripType:'Welke reis?',tRet:'Retour',tHome:'Alleen naar huis',tNl:'Alleen naar NL',pcNl:'Postcode NL',pcHome:'Postcode thuis',distance:'AFSTAND ENKELE REIS',checkMaps:'Controleer deze route in Google Maps',dHome:'Vertrekdatum naar huis',kmHome:'KM naar huis',dNl:'Vertrekdatum naar NL',kmNl:'KM naar NL',persons:'Aantal personen in de auto (inclusief jijzelf)',alone:'Je reed alleen',notAlone:'{n} personen in de auto',others:'Naam/namen van andere inzittende(n)',checkSign:'Controleren en tekenen',declare:'Ik verklaar dat ik deze reis op deze data heb gemaakt en dat deze gegevens juist zijn.',signHere:'Teken met je vinger',clear:'Wissen',sigSaved:'Je handtekening wordt op deze telefoon bewaard voor de volgende keer.',makePdf:'PDF maken',uploadHf:'Voeg deze PDF toe aan je digitale urenbriefje in HelloFlex.',share:'Versturen / delen (WhatsApp)',savePdf:'PDF opslaan op dit apparaat',openHf:'HelloFlex openen',toStart:'Terug naar start',foot:'InAxtion Home Leave',crash:'Er ging iets mis. Je opgeslagen gegevens zijn veilig.',reload:'Opnieuw laden',calc:'Route berekenen…',calcOk:'Snelste route met de auto, postcode tot postcode.',calcGoogle:'Snelste route met de auto (Google Maps), postcode tot postcode.',calcFail:'Automatisch berekenen lukt nu niet. Controleer de route in Google Maps en vul de kilometers in.',calcNone:'Vul beide postcodes in.',corrected:'Je hebt de kilometers aangepast. Berekend: {k} km.',plausOk:'Ziet er aannemelijk uit: ongeveer {h} uur rijden per keer, je was {d} dagen weg.',plausWarn:'Let op: {k} km is ongeveer {h} uur rijden per keer. Je was maar {d} dag(en) weg; minimaal {m} wordt verwacht. Je consultant kan hiernaar vragen.',eName:'Vul je volledige naam in (alleen letters).',eNr:'Kandidaatnummer: alleen cijfers.',ePlate:'Kenteken: alleen letters en cijfers.',ePc:'Vul een geldige postcode in.',eCity:'Vul de plaats in.',eDate:'Vul de datum in.',eFuture:'De datum mag niet in de toekomst liggen.',eOld:'De datum ligt te ver terug (max. {n} dagen).',eOrder:'De datum terug naar NL moet op of na de datum naar huis liggen.',eKm:'Vul kilometers in tussen 1 en {n}.',eSame:'De twee postcodes zijn gelijk.',eAgree:'Vink de verklaring aan.',eSign:'Zet je handtekening in het witte vak.',eFix:'Verbeter de rode velden.',ready:'{f} staat klaar.',saved:'Opgeslagen. Tik in WhatsApp op de paperclip › Document en kies {f}.',noShare:'Direct delen kan hier niet, dus de PDF is opgeslagen. Verstuur hem in WhatsApp via de paperclip › Document.',noSave:'Deze browser blokkeert opslaan. Open de app in Chrome of Safari.',retShort:'Retour',homeShort:'Naar huis',nlShort:'Naar NL'},
+pl:{setupIntro:'Wypełnij to raz. Dane są zapisane tylko w tym telefonie i wpisywane automatycznie za każdym razem.',you:'Twoje dane',fName:'Imię i nazwisko',fNr:'Numer kandydata',fPlate:'Numer rejestracyjny samochodu',stayNl:'Gdzie mieszkasz w Holandii',homeAbroad:'Twój adres domowy za granicą',fPc:'Kod pocztowy',fCity:'Miejscowość',fCountry:'Kraj',privacy:'Twoje dane zostają na tym urządzeniu. InAxtion otrzymuje tylko PDF, który wgrasz do HelloFlex.',save:'Zapisz',hello:'Cześć',newDecl:'+ Nowa deklaracja home leave',recent:'Ostatnie deklaracje',noneYet:'Brak deklaracji.',editDetails:'Zmień moje dane',tripType:'Jaka podróż?',tRet:'Tam i z powrotem',tHome:'Tylko do domu',tNl:'Tylko do NL',pcNl:'Kod pocztowy NL',pcHome:'Kod pocztowy dom',distance:'ODLEGŁOŚĆ W JEDNĄ STRONĘ',checkMaps:'Sprawdź trasę w Google Maps',dHome:'Data wyjazdu do domu',kmHome:'KM do domu',dNl:'Data wyjazdu do NL',kmNl:'KM do NL',persons:'Liczba osób w samochodzie (z tobą)',alone:'Jechałeś sam',notAlone:'{n} osób w samochodzie',others:'Imię/nazwisko innych pasażerów',checkSign:'Sprawdź i podpisz',declare:'Oświadczam, że odbyłem tę podróż w podanych dniach i że te dane są prawdziwe.',signHere:'Podpisz się palcem',clear:'Wyczyść',sigSaved:'Twój podpis zostaje w telefonie na następny raz.',makePdf:'Utwórz PDF',uploadHf:'Dołącz ten PDF do swojej cyfrowej karty godzin w HelloFlex.',share:'Wyślij / udostępnij (WhatsApp)',savePdf:'Zapisz PDF na urządzeniu',openHf:'Otwórz HelloFlex',toStart:'Wróć na start',foot:'InAxtion Home Leave',crash:'Coś poszło nie tak. Twoje zapisane dane są bezpieczne.',reload:'Odśwież',calc:'Obliczanie trasy…',calcOk:'Najszybsza trasa samochodem, od kodu do kodu.',calcGoogle:'Najszybsza trasa samochodem (Google Maps), od kodu do kodu.',calcFail:'Automatyczne obliczenie nie jest teraz możliwe. Sprawdź trasę w Google Maps i wpisz kilometry.',calcNone:'Wpisz oba kody pocztowe.',corrected:'Zmieniłeś kilometry. Obliczono: {k} km.',plausOk:'Wygląda wiarygodnie: ok. {h} h jazdy w jedną stronę, byłeś poza NL {d} dni.',plausWarn:'Sprawdź: {k} km to ok. {h} h jazdy w jedną stronę. Byłeś poza NL tylko {d} dni; oczekuje się co najmniej {m}. Konsultant może o to zapytać.',eName:'Wpisz imię i nazwisko (tylko litery).',eNr:'Numer kandydata: tylko cyfry.',ePlate:'Numer rejestracyjny: tylko litery i cyfry.',ePc:'Wpisz poprawny kod pocztowy.',eCity:'Wpisz miejscowość.',eDate:'Wpisz datę.',eFuture:'Data nie może być w przyszłości.',eOld:'Data jest zbyt odległa (maks. {n} dni).',eOrder:'Data powrotu do NL musi być taka sama lub późniejsza niż data wyjazdu do domu.',eKm:'Wpisz kilometry od 1 do {n}.',eSame:'Oba kody pocztowe są takie same.',eAgree:'Zaznacz oświadczenie.',eSign:'Podpisz się w białym polu.',eFix:'Popraw pola zaznaczone na czerwono.',ready:'{f} jest gotowy.',saved:'Zapisano. W WhatsApp dotknij spinacza › Dokument i wybierz {f}.',noShare:'Bezpośrednie udostępnianie nie jest tu możliwe, więc PDF został zapisany. Wyślij go w WhatsApp przez spinacz › Dokument.',noSave:'Ta przeglądarka blokuje zapis. Otwórz aplikację w Chrome lub Safari.',retShort:'Tam i z powrotem',homeShort:'Do domu',nlShort:'Do NL'},
+ro:{setupIntro:'Completează o singură dată. Datele sunt salvate doar pe acest telefon și completate automat de fiecare dată.',you:'Datele tale',fName:'Nume complet',fNr:'Număr de candidat',fPlate:'Numărul de înmatriculare al mașinii',stayNl:'Unde locuiești în Olanda',homeAbroad:'Adresa ta de acasă din străinătate',fPc:'Cod poștal',fCity:'Localitate',fCountry:'Țară',privacy:'Datele tale rămân pe acest dispozitiv. InAxtion primește doar PDF-ul pe care îl încarci în HelloFlex.',save:'Salvează',hello:'Salut',newDecl:'+ Declarație nouă home leave',recent:'Declarații recente',noneYet:'Nicio declarație încă.',editDetails:'Modifică datele mele',tripType:'Ce călătorie?',tRet:'Dus-întors',tHome:'Doar spre casă',tNl:'Doar spre NL',pcNl:'Cod poștal NL',pcHome:'Cod poștal acasă',distance:'DISTANȚA DUS',checkMaps:'Verifică traseul în Google Maps',dHome:'Data plecării spre casă',kmHome:'KM spre casă',dNl:'Data plecării spre NL',kmNl:'KM spre NL',persons:'Număr de persoane în mașină (inclusiv tu)',alone:'Ai condus singur',notAlone:'{n} persoane în mașină',others:'Numele celorlalți pasageri',checkSign:'Verifică și semnează',declare:'Declar că am făcut această călătorie la aceste date și că informațiile sunt corecte.',signHere:'Semnează cu degetul',clear:'Șterge',sigSaved:'Semnătura ta este păstrată pe acest telefon pentru data viitoare.',makePdf:'Creează PDF',uploadHf:'Atașează acest PDF la fișa de ore digitală în HelloFlex.',share:'Trimite / distribuie (WhatsApp)',savePdf:'Salvează PDF pe dispozitiv',openHf:'Deschide HelloFlex',toStart:'Înapoi la început',foot:'InAxtion Home Leave',crash:'Ceva nu a mers bine. Datele salvate sunt în siguranță.',reload:'Reîncarcă',calc:'Se calculează traseul…',calcOk:'Cel mai rapid traseu cu mașina, de la cod la cod.',calcGoogle:'Cel mai rapid traseu cu mașina (Google Maps), de la cod la cod.',calcFail:'Calculul automat nu este disponibil acum. Verifică traseul în Google Maps și completează kilometrii.',calcNone:'Completează ambele coduri poștale.',corrected:'Ai modificat kilometrii. Calculat: {k} km.',plausOk:'Pare plauzibil: aprox. {h} ore de condus dus, ai lipsit {d} zile.',plausWarn:'Verifică: {k} km înseamnă aprox. {h} ore de condus dus. Ai lipsit doar {d} zi(le); se așteaptă cel puțin {m}. Consultantul te poate întreba.',eName:'Completează numele complet (doar litere).',eNr:'Număr de candidat: doar cifre.',ePlate:'Număr de înmatriculare: doar litere și cifre.',ePc:'Completează un cod poștal valid.',eCity:'Completează localitatea.',eDate:'Completează data.',eFuture:'Data nu poate fi în viitor.',eOld:'Data este prea veche (max. {n} zile).',eOrder:'Data întoarcerii în NL trebuie să fie aceeași sau după data plecării spre casă.',eKm:'Completează kilometri între 1 și {n}.',eSame:'Cele două coduri poștale sunt identice.',eAgree:'Bifează declarația.',eSign:'Semnează în câmpul alb.',eFix:'Corectează câmpurile marcate cu roșu.',ready:'{f} este gata.',saved:'Salvat. În WhatsApp apasă agrafa › Document și alege {f}.',noShare:'Distribuirea directă nu este posibilă aici, așa că PDF-ul a fost salvat. Trimite-l în WhatsApp prin agrafă › Document.',noSave:'Acest browser blochează salvarea. Deschide aplicația în Chrome sau Safari.',retShort:'Dus-întors',homeShort:'Spre casă',nlShort:'Spre NL'}
+};
+var COUNTRIES=[['PL','Polska'],['RO','România'],['BG','България'],['LT','Lietuva'],['LV','Latvija'],['EE','Eesti'],['HU','Magyarország'],['SK','Slovensko'],['CZ','Česko'],['HR','Hrvatska'],['SI','Slovenija'],['PT','Portugal'],['ES','España'],['IT','Italia'],['GR','Ελλάδα'],['DE','Deutschland'],['BE','België'],['FR','France'],['UA','Україна'],['TR','Türkiye'],['GB','United Kingdom']];
+var COUNTRY_EN={PL:'Poland',RO:'Romania',BG:'Bulgaria',LT:'Lithuania',LV:'Latvia',EE:'Estonia',HU:'Hungary',SK:'Slovakia',CZ:'Czechia',HR:'Croatia',SI:'Slovenia',PT:'Portugal',ES:'Spain',IT:'Italy',GR:'Greece',DE:'Germany',BE:'Belgium',FR:'France',UA:'Ukraine',TR:'Turkey',GB:'United Kingdom',NL:'Netherlands'};
+
+/* ===== helpers ===== */
+function $(id){return document.getElementById(id)}
+function on(el,ev,fn){if(el)el.addEventListener(ev,safe(fn),false)}
+function safe(fn){return function(e){try{return fn.call(this,e)}catch(err){fatal(err)}}}
+function fatal(err){try{console.error(err);$('fatal').classList.remove('hidden')}catch(e){}}
+window.addEventListener('error',function(e){fatal(e.error||e.message)});
+window.addEventListener('unhandledrejection',function(e){fatal(e.reason)});
+function clean(s,max){s=String(s==null?'':s).replace(/[\u0000-\u001F\u007F<>{}\\]/g,'').replace(/\s+/g,' ').trim();return s.slice(0,max||60)}
+function pad2(n){return(n<10?'0':'')+n}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function parseD(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2],12);return(d.getMonth()===+p[1]-1)?d:null}
+function nlDate(s){return s?s.split('-').reverse().join('-'):''}
+function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
+function fmt(k,v){var s=(T[lang]&&T[lang][k])||T.en[k]||k;if(v)for(var x in v)s=s.split('{'+x+'}').join(String(v[x]));return s}
+var NAME_RE;try{NAME_RE=new RegExp("^[\\p{L}][\\p{L}\\p{M} .'-]{1,59}$",'u')}catch(e){NAME_RE=/^[^0-9@#$%^&*()_+=\[\]{};:"\\|<>\/?!]{2,60}$/}
+var store={
+  ok:(function(){try{localStorage.setItem('hl_t','1');localStorage.removeItem('hl_t');return true}catch(e){return false}})(),
+  get:function(k,d){if(!this.ok)return mem[k]===undefined?d:mem[k];try{var v=localStorage.getItem('hl2_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){mem[k]=v;if(!this.ok)return;try{localStorage.setItem('hl2_'+k,JSON.stringify(v))}catch(e){}}
+};
+var mem={};
+function validProfile(p){return p&&typeof p==='object'&&typeof p.name==='string'&&typeof p.nr==='string'&&typeof p.nlpc==='string'&&typeof p.hpc==='string'}
+
+/* ===== state ===== */
+var lang=store.get('lang',null);
+if(!T[lang]){var nl=(navigator.language||'en').slice(0,2).toLowerCase();lang=T[nl]?nl:'en'}
+var profile=store.get('profile',null);if(!validProfile(profile))profile=null;
+var hist=store.get('hist',[]);if(!Array.isArray(hist))hist=[];hist=hist.filter(function(h){return h&&typeof h==='object'&&h.v===2}).slice(0,20);
+var sig=store.get('sig',null);if(typeof sig!=='string'||sig.indexOf('data:image/png;base64,')!==0||sig.length>400000)sig=null;
+var kmCache=store.get('kmcache',{});if(!kmCache||typeof kmCache!=='object'||Array.isArray(kmCache))kmCache={};
+var d={};function resetDraft(){d={type:'ret',nlpc:'',nlcity:'',cc:'PL',hpc:'',hcity:'',dh:'',dn:'',kmh:'',kmn:'',calc:null,calcSrc:'',plate:'',persons:1,others:''};if(profile){d.nlpc=profile.nlpc;d.nlcity=profile.nlcity;d.cc=profile.cc;d.hpc=profile.hpc;d.hcity=profile.hcity;d.plate=profile.plate}}
+resetDraft();
+var cur=null,pdfBlob=null,pdfName='',busy=false,view='';
+
+/* ===== i18n + chrome ===== */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll('[data-t]');for(var i=0;i<els.length;i++)els[i].textContent=fmt(els[i].getAttribute('data-t'));
+  $('langs').innerHTML=['en','nl','pl','ro'].map(function(l){return '<button type="button" data-l="'+l+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>'}).join('');
+  var opts=COUNTRIES.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('');
+  ['s-cc','n-cc'].forEach(function(id){var v=$(id).value;$(id).innerHTML=opts;if(v)$(id).value=v});
+  $('hfLink').href=CONFIG.helloflexUrl;$('hfUrl').textContent='inaxtion.helloflex.com';
+  show(view||'home',true);
+}
+on($('langs'),'click',function(e){var b=e.target.closest?e.target.closest('[data-l]'):null;if(!b)return;lang=b.getAttribute('data-l');store.set('lang',lang);applyLang()});
+(function(){var img=new Image();img.alt='InAxtion';img.onload=function(){var l=$('logo');l.innerHTML='';l.appendChild(img)};img.src=CONFIG.logoUrl})();
+var TITLES={setup:'you',home:'hello',new:'newDecl',sign:'checkSign',done:'makePdf'};
+function show(v,keep){
+  if(!profile&&v!=='setup')v='setup';
+  view=v;
+  ['setup','home','new','sign','done'].forEach(function(k){$('v-'+k).classList.toggle('hidden',k!==v)});
+  $('title').textContent=v==='home'?'Home Leave':v==='new'?fmt('newDecl').replace('+ ',''):fmt(TITLES[v]);
+  $('back').classList.toggle('hidden',v==='home'||(v==='setup'&&!profile));
+  if(!keep)window.scrollTo(0,0);
+  if(v==='setup')fillSetup();if(v==='home')renderHome();if(v==='new')renderNew();if(v==='sign')renderSign();if(v==='done')renderDone();
+}
+on($('back'),'click',function(){show(view==='sign'?'new':'home')});
+on($('bReload'),'click',function(){location.reload()});
+var toastT;function toast(msg,cls){var t=$('toast');t.className='note '+(cls||'ok');t.textContent=msg;clearTimeout(toastT);toastT=setTimeout(function(){t.className='note hidden'},3200)}
+
+/* ===== validation ===== */
+function setErr(inp,bad){if(inp)inp.setAttribute('aria-invalid',bad?'true':'false');return bad?1:0}
+function pcOk(s,cc){s=String(s||'').toUpperCase().replace(/\s+/g,' ').trim();if(cc==='NL')return /^[1-9][0-9]{3} ?[A-Z]{2}$/.test(s);return /^[A-Z0-9][A-Z0-9 -]{1,9}$/.test(s)&&/[0-9]/.test(s)}
+function normPc(s,cc){s=clean(s,10).toUpperCase();if(cc==='NL'){s=s.replace(/\s/g,'');if(s.length===6)s=s.slice(0,4)+' '+s.slice(4)}return s}
+function plateOk(s){return s===''||/^[A-Z0-9][A-Z0-9 -]{1,11}$/.test(s)}
+
+/* ===== SETUP ===== */
+function fillSetup(){var p=profile||{};$('s-name').value=p.name||'';$('s-nr').value=p.nr||'';$('s-plate').value=p.plate||'';$('s-nlpc').value=p.nlpc||'';$('s-nlcity').value=p.nlcity||'';$('s-cc').value=p.cc||'PL';$('s-hpc').value=p.hpc||'';$('s-hcity').value=p.hcity||''}
+on($('fSetup'),'submit',function(e){
+  e.preventDefault();
+  var name=clean($('s-name').value,60),nr=clean($('s-nr').value,10).replace(/\D/g,''),plate=clean($('s-plate').value,12).toUpperCase(),cc=$('s-cc').value;
+  if(!COUNTRY_EN[cc])cc='PL';
+  var nlpc=normPc($('s-nlpc').value,'NL'),hpc=normPc($('s-hpc').value,cc),nlcity=clean($('s-nlcity').value,40),hcity=clean($('s-hcity').value,40);
+  var bad=0;
+  bad+=setErr($('s-name'),!NAME_RE.test(name)||name.split(' ').length<2&&name.length<3);
+  bad+=setErr($('s-nr'),!/^\d{1,10}$/.test(nr));
+  bad+=setErr($('s-plate'),!plateOk(plate));
+  bad+=setErr($('s-nlpc'),!pcOk(nlpc,'NL'));bad+=setErr($('s-nlcity'),nlcity.length<2);
+  bad+=setErr($('s-hpc'),!pcOk(hpc,cc));bad+=setErr($('s-hcity'),hcity.length<2);
+  if(bad){toast(fmt('eFix'),'bad');return}
+  profile={name:name,nr:nr,plate:plate,nlpc:nlpc,nlcity:nlcity,cc:cc,hpc:hpc,hcity:hcity};store.set('profile',profile);resetDraft();show('home');
+});
+
+/* ===== HOME ===== */
+function typeTxt(t){return fmt(t==='ret'?'retShort':t==='home'?'homeShort':'nlShort')}
+function renderHome(){
+  $('hello').textContent=fmt('hello')+' '+profile.name.split(' ')[0];
+  $('helloSub').textContent=profile.name+' · '+profile.nr+(profile.plate?' · '+profile.plate:'');
+  var h=$('hist');h.innerHTML='';
+  if(!hist.length){var p=document.createElement('p');p.className='mute';p.textContent=fmt('noneYet');h.appendChild(p);return}
+  hist.forEach(function(x,i){
+    var row=document.createElement('div');row.className='item';
+    var t=document.createElement('div');t.className='t';
+    var a=document.createElement('div');a.style.fontWeight='600';a.textContent=nlDate(x.dh||x.dn)+(x.type==='ret'?' – '+nlDate(x.dn):'');
+    var b=document.createElement('div');b.className='s';b.textContent=typeTxt(x.type)+' · '+x.nlpc+' ⇄ '+x.hpc+' · '+x.total+' km';
+    t.appendChild(a);t.appendChild(b);
+    var btn=document.createElement('button');btn.className='btn small ghost';btn.type='button';btn.textContent='PDF';btn.setAttribute('data-i',i);
+    row.appendChild(t);row.appendChild(btn);h.appendChild(row);
+  });
+}
+on($('hist'),'click',function(e){var b=e.target.closest?e.target.closest('[data-i]'):null;if(!b||busy)return;var x=hist[+b.getAttribute('data-i')];if(!x)return;cur=x;makePdf().then(function(){show('done')})});
+on($('bNew'),'click',function(){resetDraft();show('new')});
+on($('bEdit'),'click',function(){show('setup')});
+on($('bHome'),'click',function(){show('home')});
+
+/* ===== NEW ===== */
+function renderNew(){
+  $('n-nlpc').value=d.nlpc;$('n-nlcity').value=d.nlcity;$('n-cc').value=d.cc;$('n-hpc').value=d.hpc;$('n-hcity').value=d.hcity;
+  $('n-dh').value=d.dh;$('n-dn').value=d.dn;$('n-kmh').value=d.kmh;$('n-kmn').value=d.kmn;$('n-plate').value=d.plate;$('n-others').value=d.others;
+  var mx=todayStr();$('n-dh').max=mx;$('n-dn').max=mx;
+  var bs=$('tType').children;for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-v')===d.type?'true':'false');
+  $('g-home').classList.toggle('hidden',d.type==='nl');$('g-nl').classList.toggle('hidden',d.type==='home');
+  renderPersons();calcDist();
+}
+on($('tType'),'click',function(e){var b=e.target.closest?e.target.closest('[data-v]'):null;if(!b)return;d.type=b.getAttribute('data-v');renderNew()});
+function bindIn(id,key,max,fn){on($(id),'input',function(){d[key]=fn?fn(this.value):clean(this.value,max);if(key==='kmh'||key==='kmn'){this.value=d[key]};updateChecks()})}
+bindIn('n-kmh','kmh',4,function(v){return String(v).replace(/\D/g,'').slice(0,4)});
+bindIn('n-kmn','kmn',4,function(v){return String(v).replace(/\D/g,'').slice(0,4)});
+bindIn('n-others','others',120);
+on($('n-plate'),'input',function(){d.plate=clean(this.value,12).toUpperCase()});
+on($('n-dh'),'change',function(){d.dh=this.value;if(d.type==='ret'&&d.dn&&d.dn<d.dh){d.dn='';$('n-dn').value=''}updateChecks()});
+on($('n-dn'),'change',function(){d.dn=this.value;updateChecks()});
+var addrTimer;
+['n-nlpc','n-nlcity','n-hpc','n-hcity'].forEach(function(id){on($(id),'input',function(){d.nlpc=$('n-nlpc').value;d.nlcity=$('n-nlcity').value;d.hpc=$('n-hpc').value;d.hcity=$('n-hcity').value;clearTimeout(addrTimer);addrTimer=setTimeout(safe(calcDist),900)})});
+on($('n-cc'),'change',function(){d.cc=COUNTRY_EN[this.value]?this.value:'PL';calcDist()});
+function renderPersons(){$('pVal').textContent=d.persons;$('pTxt').textContent=d.persons===1?fmt('alone'):fmt('notAlone',{n:d.persons});$('g-others').classList.toggle('hidden',d.persons===1)}
+on($('pMin'),'click',function(){if(d.persons>1)d.persons--;renderPersons()});
+on($('pPlus'),'click',function(){if(d.persons<9)d.persons++;renderPersons()});
+
+/* distance */
+var seq=0;
+function addrStr(pc,city,cc){return pc+' '+city+', '+COUNTRY_EN[cc]}
+function timeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+function getJSON(u){return timeout(fetch(u,{headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),9000)}
+function geo(pc,city,cc){
+  var base='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes='+cc.toLowerCase();
+  return getJSON(base+'&postalcode='+encodeURIComponent(pc)).then(function(j){
+    if(j&&j.length)return j;return getJSON(base+'&q='+encodeURIComponent(pc+' '+city));
+  }).then(function(j){if(!j||!j.length)throw new Error('nf');var lon=+j[0].lon,lat=+j[0].lat;if(!isFinite(lon)||!isFinite(lat))throw new Error('nf');return [lon,lat]});
+}
+var gmPromise=null;
+function loadGoogle(){
+  if(!CONFIG.googleMapsKey)return Promise.reject(new Error('nokey'));
+  if(gmPromise)return gmPromise;
+  gmPromise=timeout(new Promise(function(res,rej){window.__hlGm=function(){res(window.google)};var s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(CONFIG.googleMapsKey)+'&callback=__hlGm';s.async=true;s.onerror=function(){rej(new Error('gm'))};document.head.appendChild(s)}),10000);
+  gmPromise.catch(function(){gmPromise=null});
+  return gmPromise;
+}
+function routeGoogle(a,b){
+  return loadGoogle().then(function(g){return timeout(new Promise(function(res,rej){
+    new g.maps.DistanceMatrixService().getDistanceMatrix({origins:[a],destinations:[b],travelMode:'DRIVING',unitSystem:g.maps.UnitSystem.METRIC},function(r,st){
+      try{var el=r.rows[0].elements[0];if(st!=='OK'||el.status!=='OK')return rej(new Error(st));res(Math.round(el.distance.value/1000))}catch(e){rej(e)}
+    })}),10000)});
+}
+function routeOsrm(){
+  return Promise.all([geo(normPc(d.nlpc,'NL'),clean(d.nlcity,40),'NL'),geo(normPc(d.hpc,d.cc),clean(d.hcity,40),d.cc)]).then(function(p){
+    return getJSON('https://router.project-osrm.org/route/v1/driving/'+p[0][0]+','+p[0][1]+';'+p[1][0]+','+p[1][1]+'?overview=false');
+  }).then(function(r){var m=r&&r.routes&&r.routes[0]&&r.routes[0].distance;if(!(m>0))throw new Error('nr');return Math.round(m/1000)});
+}
+function calcDist(){
+  var my=++seq,nlpc=normPc(d.nlpc,'NL'),hpc=normPc(d.hpc,d.cc);
+  var A=addrStr(nlpc,clean(d.nlcity,40),'NL'),B=addrStr(hpc,clean(d.hcity,40),d.cc);
+  $('gmaps').href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(A)+'&destination='+encodeURIComponent(B)+'&travelmode=driving';
+  var okA=pcOk(nlpc,'NL'),okB=pcOk(hpc,d.cc);
+  setErr($('n-nlpc'),!okA&&d.nlpc!=='');setErr($('n-hpc'),!okB&&d.hpc!=='');
+  if(!okA||!okB){d.calc=null;$('kmBig').textContent='– km';$('kmInfo').textContent=fmt('calcNone');updateChecks();return}
+  var key=nlpc+'|'+d.cc+'|'+hpc;
+  if(kmCache[key]&&kmCache[key].km>0){applyCalc(kmCache[key].km,kmCache[key].src);return}
+  d.calc=null;$('kmBig').textContent='…';$('kmInfo').textContent=fmt('calc');
+  routeGoogle(A,B).then(function(km){return{km:km,src:'google'}},function(){return routeOsrm().then(function(km){return{km:km,src:'osrm'}})}).then(function(r){
+    if(my!==seq)return;
+    if(!(r.km>0&&r.km<=CONFIG.maxKmOneWay*1.5))throw new Error('range');
+    kmCache[key]=r;var ks=Object.keys(kmCache);if(ks.length>30)delete kmCache[ks[0]];store.set('kmcache',kmCache);
+    applyCalc(r.km,r.src);
+  }).catch(function(){if(my!==seq)return;d.calc=null;$('kmBig').textContent='– km';$('kmInfo').textContent=fmt('calcFail');updateChecks()});
+}
+function applyCalc(km,src){
+  var old=d.calc;d.calc=km;d.calcSrc=src;
+  if(!d.kmh||+d.kmh===old)d.kmh=String(km);if(!d.kmn||+d.kmn===old)d.kmn=String(km);
+  $('n-kmh').value=d.kmh;$('n-kmn').value=d.kmn;
+  $('kmBig').textContent=km.toLocaleString('nl-NL')+' km';$('kmInfo').textContent=fmt(src==='google'?'calcGoogle':'calcOk');
+  updateChecks();
+}
+function checkDate(v,inp,errEl){
+  var dt=parseD(v),msg='';
+  if(!dt)msg=fmt('eDate');else if(v>todayStr())msg=fmt('eFuture');else if(daysBetween(v,todayStr())>CONFIG.maxDaysBack)msg=fmt('eOld',{n:CONFIG.maxDaysBack});
+  setErr(inp,!!msg);return msg;
+}
+function checkKm(v,inp){var n=+v,bad=!(n>=1&&n<=CONFIG.maxKmOneWay)||!/^\d+$/.test(v);setErr(inp,bad);return bad?fmt('eKm',{n:CONFIG.maxKmOneWay}):''}
+function validateNew(showAll){
+  var errs={home:[],nl:[],addr:[]},nlpc=normPc(d.nlpc,'NL'),hpc=normPc(d.hpc,d.cc);
+  if(!pcOk(nlpc,'NL')||!pcOk(hpc,d.cc))errs.addr.push(fmt('ePc'));
+  if(clean(d.nlcity,40).length<2||clean(d.hcity,40).length<2)errs.addr.push(fmt('eCity'));
+  if(nlpc&&nlpc===hpc)errs.addr.push(fmt('eSame'));
+  if(d.type!=='nl'){var m1=checkDate(d.dh,$('n-dh'));if(m1)errs.home.push(m1);var k1=checkKm(d.kmh,$('n-kmh'));if(k1)errs.home.push(k1)}
+  if(d.type!=='home'){var m2=checkDate(d.dn,$('n-dn'));if(m2)errs.nl.push(m2);var k2=checkKm(d.kmn,$('n-kmn'));if(k2)errs.nl.push(k2)}
+  if(d.type==='ret'&&parseD(d.dh)&&parseD(d.dn)&&d.dn<d.dh){errs.nl.push(fmt('eOrder'));setErr($('n-dn'),true)}
+  if(!plateOk(d.plate)){setErr($('n-plate'),true);errs.addr.push(fmt('ePlate'))}else setErr($('n-plate'),false);
+  if(showAll){[['e-home','home'],['e-nl','nl'],['e-addr','addr']].forEach(function(p){var el=$(p[0]);el.textContent=errs[p[1]].join(' ');el.classList.toggle('hidden',!errs[p[1]].length)})}
+  return errs.home.length+errs.nl.length+errs.addr.length;
+}
+function updateChecks(){
+  ['e-home','e-nl','e-addr'].forEach(function(id){if(!$(id).classList.contains('hidden'))validateNew(true)});
+  var p=$('plaus'),msg='',cls='ok';
+  if(d.calc&&((d.type!=='nl'&&+d.kmh&&+d.kmh!==d.calc)||(d.type!=='home'&&+d.kmn&&+d.kmn!==d.calc))){msg=fmt('corrected',{k:d.calc})+' ';cls='warn'}
+  if(d.type==='ret'&&parseD(d.dh)&&parseD(d.dn)&&d.dn>=d.dh&&+d.kmh>0){
+    var km=+d.kmh,h=km/80,hs=lang==='en'?h.toFixed(1):h.toFixed(1).replace('.',','),days=daysBetween(d.dh,d.dn)+1,need=Math.ceil(4*h/24*2)/2;
+    if(days>=need)msg+=fmt('plausOk',{h:hs,d:days});else{msg+=fmt('plausWarn',{k:km,h:hs,d:days,m:String(need).replace('.',lang==='en'?'.':',')});cls='warn'}
+  }
+  p.textContent=msg;p.className='note '+cls+(msg?'':' hidden');
+}
+on($('bToSign'),'click',function(){
+  d.nlpc=$('n-nlpc').value;d.nlcity=$('n-nlcity').value;d.hpc=$('n-hpc').value;d.hcity=$('n-hcity').value;d.others=clean($('n-others').value,120);d.plate=clean($('n-plate').value,12).toUpperCase();
+  if(validateNew(true)){toast(fmt('eFix'),'bad');var f=document.querySelector('[aria-invalid=true]');if(f&&f.focus)f.focus();return}
+  show('sign');
+});
+
+/* ===== SIGN ===== */
+function summaryRows(x){
+  var r=[[fmt('fName'),x.name],[fmt('fNr'),x.nr],[fmt('pcNl'),x.nlpc+' '+x.nlcity],[fmt('pcHome'),x.hpc+' '+x.hcity+' ('+x.cc+')'],[fmt('tripType'),typeTxt(x.type)]];
+  if(x.type!=='nl')r.push([fmt('dHome'),nlDate(x.dh)+' · '+x.kmh+' km']);
+  if(x.type!=='home')r.push([fmt('dNl'),nlDate(x.dn)+' · '+x.kmn+' km']);
+  r.push([fmt('fPlate'),x.plate||'—'],[fmt('persons'),String(x.persons)]);
+  if(x.persons>1&&x.others)r.push([fmt('others'),x.others]);
+  return r;
+}
+function draftRecord(){
+  var kmh=d.type!=='nl'?+d.kmh:0,kmn=d.type!=='home'?+d.kmn:0;
+  return{v:2,id:'h'+Date.now(),type:d.type,name:profile.name,nr:profile.nr,plate:d.plate,nlpc:normPc(d.nlpc,'NL'),nlcity:clean(d.nlcity,40),cc:d.cc,hpc:normPc(d.hpc,d.cc),hcity:clean(d.hcity,40),dh:d.type!=='nl'?d.dh:'',dn:d.type!=='home'?d.dn:'',kmh:kmh,kmn:kmn,total:kmh+kmn,calc:d.calc,calcSrc:d.calcSrc,persons:Math.max(1,Math.min(9,d.persons|0)),others:d.persons>1?d.others:'',signed:todayStr()};
+}
+function renderSign(){
+  var dl=$('sum');dl.innerHTML='';
+  summaryRows(draftRecord()).forEach(function(r){var w=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];w.appendChild(dt);w.appendChild(dd);dl.appendChild(w)});
+  $('e-sign').classList.add('hidden');$('agree').checked=false;setTimeout(safe(setupPad),30);
+}
+var pad=$('pad'),ctx=null,drawing=false,dirty=false,last=null;
+function setupPad(){
+  var r=pad.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(200,r.width||300),h=Math.max(100,r.height||170);
+  pad.width=Math.round(w*dpr);pad.height=Math.round(h*dpr);ctx=pad.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0F2440';dirty=false;
+  if(sig){var im=new Image();im.onload=function(){try{ctx.drawImage(im,0,0,w,h);dirty=true}catch(e){}};im.src=sig}
+}
+function ptOf(e){var r=pad.getBoundingClientRect(),s=e.touches&&e.touches[0]?e.touches[0]:e;return[s.clientX-r.left,s.clientY-r.top]}
+function start(e){if(!ctx)return;drawing=true;last=ptOf(e);ctx.beginPath();ctx.arc(last[0],last[1],1.2,0,6.3);ctx.fillStyle='#0F2440';ctx.fill();dirty=true;if(e.cancelable)e.preventDefault()}
+function move(e){if(!drawing||!ctx)return;var p=ptOf(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;dirty=true;if(e.cancelable)e.preventDefault()}
+function end(){drawing=false}
+if(window.PointerEvent){on(pad,'pointerdown',function(e){try{pad.setPointerCapture(e.pointerId)}catch(x){}start(e)});on(pad,'pointermove',move);on(pad,'pointerup',end);on(pad,'pointercancel',end);on(pad,'pointerleave',end)}
+else{pad.addEventListener('touchstart',safe(start),{passive:false});pad.addEventListener('touchmove',safe(move),{passive:false});on(pad,'touchend',end);on(pad,'mousedown',start);on(pad,'mousemove',move);on(window,'mouseup',end)}
+on($('bClear'),'click',function(){sig=null;store.set('sig',null);setupPad()});
+on(window,'resize',function(){if(view==='sign'&&!drawing){var keep=dirty?pad.toDataURL('image/png'):null;if(keep)sig=keep;setupPad()}});
+on($('bPdf'),'click',function(){
+  if(busy)return;var e=$('e-sign');
+  if(!$('agree').checked){e.textContent=fmt('eAgree');e.classList.remove('hidden');return}
+  if(!dirty){e.textContent=fmt('eSign');e.classList.remove('hidden');return}
+  e.classList.add('hidden');
+  try{sig=pad.toDataURL('image/png');if(sig.length<400000)store.set('sig',sig)}catch(x){sig=null}
+  cur=draftRecord();cur.sig=sig;
+  var rec={};for(var k in cur)if(k!=='sig')rec[k]=cur[k];
+  hist.unshift(rec);hist=hist.slice(0,20);store.set('hist',hist);
+  makePdf().then(function(){show('done')});
+});
+
+/* ===== PDF ===== */
+function loadImg(src){return new Promise(function(r){if(!src)return r(null);var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
+function makePdf(){
+  busy=true;$('bPdf').disabled=true;
+  if(!cur.sig)cur.sig=sig;
+  return loadImg(cur.sig).then(function(si){
+    var x=cur,W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+    var F='Inter, Helvetica, Arial, sans-serif';
+    function txt(s,X,Y,sz,wt,col,maxW){s=String(s);g.font=(wt||400)+' '+sz+'px '+F;if(maxW){while(sz>18&&g.measureText(s).width>maxW){sz-=1;g.font=(wt||400)+' '+sz+'px '+F}if(g.measureText(s).width>maxW){while(s.length>1&&g.measureText(s+'…').width>maxW)s=s.slice(0,-1);s+='…'}}g.fillStyle=col||'#16202B';g.fillText(s,X,Y)}
+    function wrap(s,X,Y,maxW,sz,lh,col,wt){g.font=(wt||400)+' '+sz+'px '+F;g.fillStyle=col||'#16202B';var line='',ws=String(s).replace(/(\S{24})(?=\S)/g,'$1 ').split(' ');for(var i=0;i<ws.length;i++){var t=line?line+' '+ws[i]:ws[i];if(g.measureText(t).width>maxW&&line){g.fillText(line,X,Y);Y+=lh;line=ws[i]}else line=t}g.fillText(line,X,Y);return Y+lh}
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    g.fillStyle='#003B71';g.fillRect(0,0,W,140);
+    txt('In',90,92,52,700,'#fff');var wIn=g.measureText('In').width;txt('Axtion',90+wIn,92,52,700,'#9CC3E6');
+    txt('Home leave travel expenses',W-90-560,88,34,600,'#fff',560);
+    txt('Home leave declaration · Reiskostenverklaring buitenland',90,215,30,700,'#003B71',W-180);
+    var y=290,L=90,V=600;
+    var rows=[['Employee number / Kandidaatnummer',x.nr],['Employee name / Naam',x.name],['Postal code The Netherlands / Postcode NL',x.nlpc+'  '+x.nlcity],['Postal code home / Postcode woonadres',x.hpc+'  '+x.hcity+' ('+(COUNTRY_EN[x.cc]||x.cc)+')'],['One way or return? / Enkele reis of retour?',x.type==='ret'?'Return / Retour':'One way / Enkele reis ('+(x.type==='home'?'to home':'to NL')+')'],['Date of departure to place of residence',x.dh?nlDate(x.dh):'—'],['KM driven to place of residence',x.kmh?x.kmh+' km':'—'],['Date of departure to The Netherlands',x.dn?nlDate(x.dn):'—'],['KM driven to The Netherlands',x.kmn?x.kmn+' km':'—'],['Total KM / Totaal',x.total+' km'],['Registration of car / Kenteken',x.plate||'—'],['No. of persons in car / Aantal inzittenden',x.persons+(x.persons===1?'  (alone / alleen)':'')],['Name(s) of other passenger(s)',x.persons>1?(x.others||'—'):'—']];
+    g.strokeStyle='#D5DCE4';g.lineWidth=2;
+    for(var i=0;i<rows.length;i++){txt(rows[i][0],L,y,23,400,'#55616D',V-L-20);if(i===rows.length-1&&String(rows[i][1]).length>30){var ny=wrap(String(rows[i][1]).slice(0,120),V,y,W-V-90,22,30,'#16202B',600);y=ny-30}else txt(rows[i][1],V,y,27,600,'#16202B',W-V-90);g.beginPath();g.moveTo(L,y+22);g.lineTo(W-L,y+22);g.stroke();y+=66}
+    y+=14;
+    var how=x.calc?((x.kmh&&x.kmh!==x.calc)||(x.kmn&&x.kmn!==x.calc)?'KM changed by employee. Calculated fastest route: '+x.calc+' km one way ('+(x.calcSrc==='google'?'Google Maps':'OpenStreetMap')+').':'KM calculated postcode to postcode, fastest route by car ('+(x.calcSrc==='google'?'Google Maps':'OpenStreetMap')+').'):'KM entered by employee (not calculated automatically).';
+    y=wrap(how,L,y,W-2*L,22,32,'#55616D');y+=10;
+    y=wrap('I declare that I made this trip on the dates given and that this information is correct. Home leave allowances are paid weekly as an advance and settled against this declaration; without a proper declaration advances are deducted from salary.',L,y,W-2*L,23,34,'#16202B');
+    y+=34;txt('Date / Datum',L,y,22,400,'#55616D');txt(nlDate(x.signed),L+190,y,26,600);txt('Signature / Handtekening',640,y,22,400,'#55616D');
+    if(si){var sw=480,sh=Math.min(200,sw*si.height/si.width);g.drawImage(si,640,y+14,sw,sh)}
+    g.beginPath();g.moveTo(640,y+230);g.lineTo(W-L,y+230);g.stroke();
+    var by=H-190;g.fillStyle='#FFF1DB';g.fillRect(L,by,W-2*L,96);
+    txt('PLEASE ATTACH THIS SIGNED DECLARATION TO YOUR DIGITAL TIMECARD IN HELLOFLEX',L+24,by+42,24,700,'#7A4300',W-2*L-48);
+    txt('Upload in HelloFlex: inaxtion.helloflex.com',L+24,by+76,22,400,'#7A4300');
+    txt('Made with the InAxtion Home Leave app · '+nlDate(todayStr()),L,H-50,18,400,'#8A96A3');
+    var jpg=c.toDataURL('image/jpeg',0.85);$('preview').src=jpg;
+    pdfBlob=jpegToPdf(jpg,W,H);
+    pdfName='HomeLeave_'+(x.nr||'EM')+'_'+(x.dh||x.dn||x.signed)+'.pdf';
+  }).catch(fatal).then(function(){busy=false;$('bPdf').disabled=false});
+}
+function jpegToPdf(dataUrl,w,h){
+  var bin=atob(dataUrl.split(',')[1]),img=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+  var parts=[],off=[],len=0;
+  function add(b){if(typeof b==='string'){var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j)&255;b=u}parts.push(b);len+=b.length}
+  add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+  function obj(n,s){off[n]=len;add(n+' 0 obj\n'+s+'\nendobj\n')}
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  off[4]=len;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');add(img);add('\nendstream\nendobj\n');
+  var cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  var xr=len,t='xref\n0 6\n0000000000 65535 f \n';for(var k=1;k<=5;k++)t+=('0000000000'+off[k]).slice(-10)+' 00000 n \n';
+  add(t+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+/* ===== DONE: share / save ===== */
+function renderDone(){$('doneTxt').textContent=fmt('ready',{f:pdfName});$('shareMsg').classList.add('hidden')}
+var dl=null;
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(function(x){dl=x}).catch(function(){})}catch(e){}
+function msg(t){var m=$('shareMsg');m.textContent=t;m.classList.remove('hidden')}
+function savePdf(){
+  if(!pdfBlob)return;
+  if(dl){dl.save({filename:pdfName,data:pdfBlob}).then(function(){msg(fmt('saved',{f:pdfName}))},function(){msg(fmt('noSave'))});return}
+  try{
+    if(window.navigator.msSaveOrOpenBlob){window.navigator.msSaveOrOpenBlob(pdfBlob,pdfName);return}
+    var a=document.createElement('a'),u=URL.createObjectURL(pdfBlob);a.href=u;a.download=pdfName;a.rel='noopener';document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(u);a.remove()}catch(e){}},5000);
+    msg(fmt('saved',{f:pdfName}));
+  }catch(e){msg(fmt('noSave'))}
+}
+on($('bSave'),'click',savePdf);
+on($('bShare'),'click',function(){
+  if(!pdfBlob)return;var f=null;
+  try{f=new File([pdfBlob],pdfName,{type:'application/pdf'})}catch(e){}
+  try{
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:pdfName}).catch(function(e){if(!e||e.name!=='AbortError'){msg(fmt('noShare'));savePdf()}});return;
+    }
+  }catch(e){}
+  msg(fmt('noShare'));savePdf();
+});
+
+applyLang();
+show(profile?'home':'setup');
+})();
+</script>
+</body>
+</html>
